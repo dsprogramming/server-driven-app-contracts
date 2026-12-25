@@ -29,3 +29,6 @@ export function shortest(text) {
   const kept = fraction.replace(/0+$/, "");
   return whole.replace(/^0+(?=[0-9])/, "") + (kept ? `.${kept}` : "");
 }
+
+/** How many digits after the point the shortest way to write a number has. */
+export const decimalsOf = (text) => shortest(text).split(".")[1]?.length ?? 0;

@@ -1,7 +1,7 @@
 // How an app reads a flow, moves through it, and calculates the estimate; docs/FLOW.md says the same in words.
 
 import { readFileSync } from "node:fs";
-import { compare, wholeProduct } from "./decimal.mjs";
+import { compare, decimalsOf, wholeProduct } from "./decimal.mjs";
 import { problems } from "./schema.mjs";
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"));
@@ -9,21 +9,20 @@ const load = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta
 export const vocabulary = load("vocabulary.json");
 export const flowSchema = load("schemas/flow.v2.schema.json");
 
-const HOURS_IN_A_WEEK = "168";
-const REFERENCES = { transportFrom: "transport_mode", areaFrom: "service_area", hoursFrom: "weekly_hours" };
-const ASKS_NOTHING = new Set(["welcome", "capacity_summary"]);
+const ASKS_NOTHING = new Set(["info", "summary"]);
 
 export const asks = (step) => !ASKS_NOTHING.has(step.type);
 
-/** The steps whose answers this one needs, without the step in its condition. */
-export const sourcesOf = (step) =>
-  Object.keys(REFERENCES).filter((name) => step.params?.[name]).map((name) => step.params[name]);
+/** The steps whose answers the estimate needs. */
+export const factorsOf = (step) => (step.params.estimate?.factors ?? []).map((factor) => factor.step);
 
-/** Returns `{ revision, steps, skipped }`, or `{ error }` when the app cannot use the flow. */
+/** Returns `{ revision, language, steps, skipped }`, or `{ error }` when the app cannot use the flow. */
 export function readFlow(document) {
   if (typeof document !== "object" || document === null || Array.isArray(document)) return { error: "malformed" };
   if (document.version !== 2) return { error: "unsupported_version" };
-  if (problems(flowSchema, document.revision, { at: "#/properties/revision" }).length > 0) return { error: "malformed" };
+  for (const field of ["revision", "language"]) {
+    if (problems(flowSchema, document[field], { at: `#/properties/${field}` }).length > 0) return { error: "malformed" };
+  }
   if (!Array.isArray(document.steps)) return { error: "malformed" };
 
   const ids = document.steps.map((step) => step?.id).filter((id) => typeof id === "string");
@@ -42,15 +41,27 @@ export function readFlow(document) {
     if (raw?.required !== false) return { error: "update_required", ...(id && { step: id }), reason };
     if (id) skipped.push({ step: id, reason });
   }
-  return hasValidStructure(steps) ? { revision: document.revision, steps, skipped } : { error: "invalid_structure" };
+  if (!hasValidStructure(steps)) return { error: "invalid_structure" };
+  return { revision: document.revision, language: document.language, steps, skipped };
 }
 
 const hasValidID = (raw) => problems(flowSchema, raw?.id, { at: "#/$defs/id" }).length === 0;
 
 function hasValidStructure(steps) {
-  const only = (type, index) =>
-    steps.filter((step) => step.type === type).length === 1 && steps.at(index).type === type && !steps.at(index).when;
-  return steps.length > 1 && only("welcome", 0) && only("capacity_summary", -1);
+  const last = steps.at(-1);
+  return last?.type === "summary" && !last.when && steps.filter((step) => step.type === "summary").length === 1;
+}
+
+const hasRepeats = (list) => new Set(list.map((item) => item.id)).size !== list.length;
+
+/** The step without icons and pictures that are no names at all, because decoration never stops a step. */
+function withoutOddPictures(value) {
+  if (Array.isArray(value)) return value.map(withoutOddPictures);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([key, field]) => !["icon", "picture"].includes(key) || problems(flowSchema, field, { at: "#/$defs/id" }).length === 0)
+    // The keys of `by` are the IDs of options, and an option may be called "icon".
+    .map(([key, field]) => [key, key === "by" ? field : withoutOddPictures(field)]));
 }
 
 function readStep(raw, earlier, skipped) {
@@ -58,53 +69,44 @@ function readStep(raw, earlier, skipped) {
   const unsupported = { reason: "unsupported" };
 
   if (!hasValidID(raw) || typeof raw.type !== "string") return malformed;
-  // The type is judged first: an app cannot say whether the parameters of a step it does not know are right.
+  // The type and the format are judged first: an app cannot say whether the parameters of something it does not know are right.
   if (!vocabulary.stepTypes.includes(raw.type)) return unsupported;
-  if (problems(flowSchema, raw, { at: "#/$defs/step", tolerant: true }).length > 0) return malformed;
+  const format = raw.type === "input" ? raw.params?.format : undefined;
+  if (typeof format === "string" && !vocabulary.formats.includes(format)) return unsupported;
 
-  const step = { id: raw.id, type: raw.type, required: raw.required, params: { ...raw.params } };
-  if (raw.when) step.when = { step: raw.when.step, is: raw.when.is };
+  const step = withoutOddPictures(raw);
+  if (problems(flowSchema, step, { at: "#/$defs/step", tolerant: true }).length > 0) return malformed;
+  step.params ??= {};
 
-  const names = [...sourcesOf(step), ...(step.when ? [step.when.step] : [])];
+  const names = [...factorsOf(step), ...(step.when ?? []).map((condition) => condition.step)];
   if (names.some((name) => skipped.some((item) => item.step === name))) return { reason: "dependency_skipped" };
 
-  if (step.when) {
-    const source = earlier.find((item) => item.id === step.when.step);
-    if (!source?.published?.includes(step.when.is)) return malformed;
-  }
-  const sources = {};
-  for (const [name, type] of Object.entries(REFERENCES)) {
-    if (!step.params[name]) continue;
-    const source = earlier.find((item) => item.id === step.params[name]);
-    if (source?.type !== type) return malformed;
-    // A step may lean on a conditional one only under the same condition, or it could be shown without the answer.
-    if (source.when && !(step.when?.step === source.when.step && step.when.is === source.when.is)) return malformed;
-    sources[name] = source;
+  const find = (id) => earlier.find((item) => item.id === id);
+  for (const { step: id, isOneOf } of step.when ?? []) {
+    const source = find(id);
+    if (source?.type !== "single_choice") return malformed;
+    const offered = source.params.options.map((option) => option.id);
+    if (!isOneOf.every((option) => offered.includes(option))) return malformed;
   }
 
-  const covers = (map, source) => source.params.options.every((option) => Object.hasOwn(map, option));
+  const { params } = step;
   switch (step.type) {
-    case "transport_mode":
-    case "service_area": {
-      step.published = raw.params.options;
-      step.params.options = raw.params.options.filter((option) => vocabulary.options[step.type].includes(option));
-      return step.params.options.length > 0 ? { step } : unsupported;
-    }
-    case "equipment_readiness": {
-      const { items } = step.params;
-      if (!covers(items, sources.transportFrom)) return malformed;
-      const offered = sources.transportFrom.params.options.flatMap((option) => items[option]);
-      return offered.every((item) => vocabulary.equipmentItems.includes(item)) ? { step } : unsupported;
-    }
-    case "weekly_hours": {
-      const { minimum, maximum } = step.params;
-      return compare(minimum, maximum) <= 0 && compare(maximum, HOURS_IN_A_WEEK) <= 0 ? { step } : malformed;
-    }
-    case "capacity_summary": {
-      const { transportMultipliers, areaMultipliers } = step.params;
-      if (!covers(transportMultipliers, sources.transportFrom)) return malformed;
-      if (sources.areaFrom && !covers(areaMultipliers, sources.areaFrom)) return malformed;
-      return { step };
+    case "single_choice":
+      return hasRepeats(params.options) ? malformed : { step };
+    case "multi_choice":
+      if (hasRepeats(params.options) || params.minimumSelected > params.options.length) return malformed;
+      // The button leads back to the choice in the first condition, so without one it would lead nowhere.
+      return params.changeButton && !step.when ? malformed : { step };
+    case "input":
+      return compare(params.minimum, params.maximum) <= 0 ? { step } : malformed;
+    case "summary": {
+      const isUsable = ({ step: id, by }) => {
+        const source = find(id);
+        // A number has to be there; a choice that is not on the path leaves the estimate as it is.
+        if (source?.type === "input") return !by && !source.when;
+        return source?.type === "single_choice" && by && source.params.options.every((option) => Object.hasOwn(by, option.id));
+      };
+      return (params.estimate?.factors ?? []).every(isUsable) ? { step } : malformed;
     }
     default:
       return { step };
@@ -117,11 +119,17 @@ export function publishingProblems(document) {
   const read = readFlow(document);
   if (read.error) return [...found, `an app would answer ${read.error}`];
   for (const { step, reason } of read.skipped) found.push(`${step} would be skipped: ${reason}`);
-  for (const step of read.steps) {
-    const ignored = (step.published ?? []).filter((option) => !step.params.options.includes(option));
-    if (ignored.length > 0) found.push(`${step.id} would lose ${ignored.join(", ")}`);
+  for (const [kind, name] of picturesIn(document.steps)) {
+    if (!vocabulary[`${kind}s`].includes(name)) found.push(`${name} is not a known ${kind}`);
   }
   return found;
+}
+
+/** Every icon and picture that is named anywhere in the document. */
+function picturesIn(value) {
+  if (typeof value !== "object" || value === null) return [];
+  return Object.entries(value).filter(([key]) => key !== "by").flatMap(([key, field]) =>
+    (key === "icon" || key === "picture") && typeof field === "string" ? [[key, field]] : picturesIn(field));
 }
 
 /**
@@ -131,54 +139,44 @@ export function publishingProblems(document) {
  */
 export function pathOf(flow, answers) {
   const path = [];
+  const isTrue = ({ step: id, isOneOf }) =>
+    path.some((step) => step.id === id) && isOneOf.includes(answers[id]?.option);
   for (const step of flow.steps) {
-    const { when } = step;
-    if (!when || (path.some((item) => item.id === when.step) && answers[when.step]?.option === when.is)) path.push(step);
+    if ((step.when ?? []).every(isTrue)) path.push(step);
   }
   return path;
 }
 
-/** Stores an answer and clears every answer that was given on the basis of the old one. */
-export function change(flow, answers, id, value) {
-  const next = { ...answers, [id]: value };
-  if (JSON.stringify(answers[id]) === JSON.stringify(value)) return next;
-  // A source always comes before the steps that lean on it, so one pass also clears what leans on a cleared answer.
-  const stale = new Set([id]);
-  for (const step of flow.steps) {
-    if (!sourcesOf(step).some((source) => stale.has(source))) continue;
-    delete next[step.id];
-    stale.add(step.id);
-  }
-  return next;
-}
-
 /** What is wrong with one answer, as a rejection code, or nothing. */
-export function answerProblem(step, value, answers) {
+export function answerProblem(step, value) {
+  const { params } = step;
   switch (step.type) {
-    case "transport_mode":
-    case "service_area":
-      return step.params.options.includes(value.option) ? undefined : "not_an_option";
-    case "equipment_readiness": {
-      const needed = step.params.items[answers[step.params.transportFrom]?.option] ?? [];
-      const same = needed.length === value.items.length && needed.every((item, index) => item === value.items[index]);
-      return same ? undefined : "items_mismatch";
+    case "single_choice":
+      return params.options.some((option) => option.id === value.option) ? undefined : "not_an_option";
+    case "multi_choice": {
+      const offered = params.options.map((option) => option.id);
+      if (value.options.some((option) => !offered.includes(option))) return "not_an_option";
+      const inOrder = offered.filter((option) => value.options.includes(option));
+      if (inOrder.some((option, index) => option !== value.options[index])) return "wrong_order";
+      return value.options.length < params.minimumSelected ? "too_few" : undefined;
     }
-    case "weekly_hours": {
-      const { minimum, maximum } = step.params;
-      return compare(value.hours, minimum) >= 0 && compare(value.hours, maximum) <= 0 ? undefined : "out_of_range";
-    }
+    case "input":
+      if (decimalsOf(value.decimal) > params.decimals) return "too_precise";
+      return compare(value.decimal, params.minimum) >= 0 && compare(value.decimal, params.maximum) <= 0
+        ? undefined
+        : "out_of_range";
     default:
       return "not_expected";
   }
 }
 
-export function weeklyStops(flow, answers) {
-  const { params } = flow.steps.at(-1);
-  const factors = [
-    answers[params.hoursFrom].hours,
-    params.baseStopsPerHour,
-    params.transportMultipliers[answers[params.transportFrom].option],
-  ];
-  if (params.areaFrom) factors.push(params.areaMultipliers[answers[params.areaFrom].option]);
-  return wholeProduct(...factors);
+/** The number on the summary, or nothing when the flow has no estimate. */
+export function estimateOf(flow, answers) {
+  const { estimate } = flow.steps.at(-1).params;
+  if (!estimate) return undefined;
+  const path = pathOf(flow, answers).map((step) => step.id);
+  const factors = estimate.factors
+    .filter((factor) => path.includes(factor.step))
+    .map(({ step, by }) => (by ? by[answers[step].option] : answers[step].decimal));
+  return wholeProduct(estimate.base, ...factors);
 }

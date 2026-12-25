@@ -3,27 +3,44 @@
   "title": "RouteReady flow, version 2",
   "description": "What a server may publish. An app reads it more tolerantly, as docs/FLOW.md says.",
   "type": "object",
-  "required": ["version", "revision", "steps"],
+  "required": ["version", "revision", "language", "steps"],
   "additionalProperties": false,
   "properties": {
     "version": { "const": 2 },
     "revision": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
-    "steps": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/step" } }
+    "language": {
+      "description": "A BCP 47 tag, such as en or pt-BR.",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
-    "positiveDecimal": {
+    "text": {
+      "description": "Plain text in the language of the document, shown as it is.",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "decimal": {
       "description": "Written as text, so no reader turns it into a binary fraction.",
       "type": "string",
-      "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
     },
-    "options": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
-    "multipliers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/positiveDecimal" } },
     "when": {
+      "description": "Every line has to be true, and a line is true when the choice is one of the named options.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/condition" }
+    },
+    "condition": {
       "type": "object",
-      "required": ["step", "is"],
+      "required": ["step", "isOneOf"],
       "additionalProperties": false,
-      "properties": { "step": { "$ref": "#/$defs/id" }, "is": { "$ref": "#/$defs/id" } }
+      "properties": {
+        "step": { "$ref": "#/$defs/id" },
+        "isOneOf": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }
+      }
     },
     "step": {
       "type": "object",
@@ -34,77 +51,141 @@
         "type": { "$ref": "#/$defs/id" },
         "required": { "type": "boolean" },
         "when": { "$ref": "#/$defs/when" },
+        "title": { "$ref": "#/$defs/text" },
+        "text": { "$ref": "#/$defs/text" },
+        "picture": { "$ref": "#/$defs/id" },
         "params": { "type": "object" }
       },
       "allOf": [
         {
-          "if": { "properties": { "type": { "const": "transport_mode" } } },
-          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/transport_mode" } } }
+          "if": { "properties": { "type": { "const": "info" } } },
+          "then": { "required": ["title"], "properties": { "params": { "$ref": "#/$defs/info" } } }
         },
         {
-          "if": { "properties": { "type": { "const": "equipment_readiness" } } },
-          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/equipment_readiness" } } }
+          "if": { "properties": { "type": { "const": "single_choice" } } },
+          "then": { "required": ["title", "params"], "properties": { "params": { "$ref": "#/$defs/single_choice" } } }
         },
         {
-          "if": { "properties": { "type": { "const": "service_area" } } },
-          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/service_area" } } }
+          "if": { "properties": { "type": { "const": "multi_choice" } } },
+          "then": { "required": ["title", "params"], "properties": { "params": { "$ref": "#/$defs/multi_choice" } } }
         },
         {
-          "if": { "properties": { "type": { "const": "weekly_hours" } } },
-          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/weekly_hours" } } }
+          "if": { "properties": { "type": { "const": "input" } } },
+          "then": { "required": ["title", "params"], "properties": { "params": { "$ref": "#/$defs/input" } } }
         },
         {
-          "if": { "properties": { "type": { "const": "capacity_summary" } } },
-          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/capacity_summary" } } }
+          "if": { "properties": { "type": { "const": "summary" } } },
+          "then": { "required": ["title", "params"], "properties": { "params": { "$ref": "#/$defs/summary" } } }
         }
       ]
     },
-    "transport_mode": {
+    "point": {
       "type": "object",
-      "required": ["options"],
+      "required": ["title"],
       "additionalProperties": false,
-      "properties": { "options": { "$ref": "#/$defs/options" } }
+      "properties": { "title": { "$ref": "#/$defs/text" }, "icon": { "$ref": "#/$defs/id" } }
     },
-    "service_area": {
+    "option": {
       "type": "object",
-      "required": ["options"],
+      "required": ["id", "title"],
       "additionalProperties": false,
-      "properties": { "options": { "$ref": "#/$defs/options" } }
+      "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "icon": { "$ref": "#/$defs/id" } }
     },
-    "equipment_readiness": {
+    "estimate": {
       "type": "object",
-      "required": ["transportFrom", "items"],
+      "required": ["caption", "unit", "base", "factors"],
       "additionalProperties": false,
       "properties": {
-        "transportFrom": { "$ref": "#/$defs/id" },
-        "items": { "type": "object", "additionalProperties": { "$ref": "#/$defs/options" } }
+        "caption": { "$ref": "#/$defs/text" },
+        "unit": {
+          "type": "object",
+          "required": ["one", "other"],
+          "additionalProperties": false,
+          "properties": { "one": { "$ref": "#/$defs/text" }, "other": { "$ref": "#/$defs/text" } }
+        },
+        "base": { "$ref": "#/$defs/decimal" },
+        "factors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/factor" } }
       }
     },
-    "weekly_hours": {
+    "factor": {
       "type": "object",
-      "required": ["minimum", "maximum"],
+      "required": ["step"],
       "additionalProperties": false,
       "properties": {
-        "minimum": { "$ref": "#/$defs/positiveDecimal" },
-        "maximum": { "$ref": "#/$defs/positiveDecimal" }
+        "step": { "$ref": "#/$defs/id" },
+        "by": {
+          "description": "The multiplier of every option; an input has none, because its answer is the multiplier.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/decimal" }
+        }
       }
     },
-    "capacity_summary": {
+    "completion": {
       "type": "object",
-      "required": ["transportFrom", "hoursFrom", "baseStopsPerHour", "transportMultipliers"],
+      "required": ["title"],
       "additionalProperties": false,
       "properties": {
-        "transportFrom": { "$ref": "#/$defs/id" },
-        "hoursFrom": { "$ref": "#/$defs/id" },
-        "areaFrom": { "$ref": "#/$defs/id" },
-        "baseStopsPerHour": { "$ref": "#/$defs/positiveDecimal" },
-        "transportMultipliers": { "$ref": "#/$defs/multipliers" },
-        "areaMultipliers": { "$ref": "#/$defs/multipliers" }
-      },
-      "allOf": [
-        { "if": { "required": ["areaFrom"] }, "then": { "required": ["areaMultipliers"] } },
-        { "if": { "required": ["areaMultipliers"] }, "then": { "required": ["areaFrom"] } }
-      ]
+        "title": { "$ref": "#/$defs/text" },
+        "text": { "$ref": "#/$defs/text" },
+        "picture": { "$ref": "#/$defs/id" },
+        "button": { "$ref": "#/$defs/text" }
+      }
+    },
+    "info": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "points": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/point" } },
+        "button": { "$ref": "#/$defs/text" }
+      }
+    },
+    "single_choice": {
+      "type": "object",
+      "required": ["label", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/text" },
+        "options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/option" } }
+      }
+    },
+    "multi_choice": {
+      "type": "object",
+      "required": ["label", "options", "minimumSelected"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/text" },
+        "icon": { "$ref": "#/$defs/id" },
+        "options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/option" } },
+        "minimumSelected": { "type": "integer", "minimum": 0 },
+        "changeButton": { "$ref": "#/$defs/text" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["label", "format", "field", "unit", "minimum", "maximum", "decimals"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/text" },
+        "icon": { "$ref": "#/$defs/id" },
+        "format": { "enum": ["decimal"] },
+        "field": { "$ref": "#/$defs/text" },
+        "placeholder": { "$ref": "#/$defs/text" },
+        "unit": { "$ref": "#/$defs/text" },
+        "minimum": { "$ref": "#/$defs/decimal" },
+        "maximum": { "$ref": "#/$defs/decimal" },
+        "decimals": { "type": "integer", "minimum": 0, "maximum": 6 }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["completion"],
+      "additionalProperties": false,
+      "properties": {
+        "estimate": { "$ref": "#/$defs/estimate" },
+        "note": { "$ref": "#/$defs/text" },
+        "completion": { "$ref": "#/$defs/completion" }
+      }
     }
   }
 }

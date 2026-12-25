@@ -1,21 +1,21 @@
 # The answers
 
-An app sends every answer once, after the person presses Send plan on the last screen.
-Until then the answers stay on the device.
+An app sends every answer once, after the person presses Send plan on the summary.
+Until then the answers stay in the app.
 [`schemas/answers.v1.schema.json`](../schemas/answers.v1.schema.json) is the exact shape of the document.
 
 ```json
 {
   "version": 1,
   "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
-  "flow": { "version": 2, "revision": "2027-01-10.3" },
+  "flow": { "version": 2, "revision": "2027-01-10.3", "language": "en" },
   "client": { "platform": "ios", "appVersion": "0.1.0" },
   "answers": [
-    { "step": "transport", "type": "transport_mode", "value": { "option": "bicycle" } },
-    { "step": "availability", "type": "weekly_hours", "value": { "hours": "20" } }
+    { "step": "transport", "type": "single_choice", "value": { "option": "bicycle" } },
+    { "step": "availability", "type": "input", "value": { "decimal": "20" } }
   ],
   "skipped": [{ "step": "pickup", "reason": "unsupported" }],
-  "shown": { "weeklyStops": 48 }
+  "shown": { "estimate": 48 }
 }
 ```
 
@@ -24,23 +24,24 @@ The example is shortened; [`examples/plans`](../examples/plans) has complete one
 | Field | Meaning |
 |---|---|
 | `submissionId` | A lowercase UUID that belongs to this set of answers |
-| `flow` | The flow the person saw |
+| `flow` | The flow the person saw, and the language they read it in |
 | `client` | The platform and the version of the app, and nothing about the person or the device |
 | `answers` | One entry for every step on the path that asks something, in the order of the path |
 | `skipped` | The steps the app could not show, with the reason; empty when there are none |
-| `shown` | The estimate the person saw |
+| `shown` | The estimate the person saw; empty when the flow has none |
 
 A step left out by its condition is not in `skipped`, because the server can work that out.
+The answers hold IDs and never the texts on the screen: `revision` and `language` tell what those were.
 
 ## Values
 
 | Type | Value | Rule |
 |---|---|---|
-| `transport_mode`, `service_area` | `{ "option": "bicycle" }` | One of the offered options |
-| `equipment_readiness` | `{ "items": ["phone_mount"] }` | Every item of the chosen transport, in the order of the flow |
-| `weekly_hours` | `{ "hours": "7.5" }` | Text with a point, written in the shortest way: not `7.50`, `07.5`, or `7,5` |
+| `single_choice` | `{ "option": "bicycle" }` | One of the offered options |
+| `multi_choice` | `{ "options": ["phone_mount"] }` | The selected options, in the order of the flow; the list can be empty when none is needed |
+| `input` | `{ "decimal": "7.5" }`, where the name is the `format` | Text with a point, written in the shortest way: not `7.50`, `07.5`, or `7,5` |
 
-The same answers give the same document in every app, down to the order of the items.
+The same answers give the same document in every app, down to the order of the options.
 
 ## Sending
 
@@ -65,10 +66,11 @@ A different number in `shown` does not reject the plan, but it is worth a look, 
 | `missing` | A step on the path has no answer and was not reported as skipped |
 | `not_expected` | The step is not in the flow, not on the path, reported as skipped, or answered twice |
 | `wrong_type` | The type is not the type of the step |
-| `wrong_order` | The answers do not follow the path |
+| `wrong_order` | The answers do not follow the path, or the selected options do not follow the flow |
 | `not_an_option` | The option was not offered |
-| `items_mismatch` | The items are not the ones the chosen transport needs, in the order of the flow |
-| `out_of_range` | The hours are outside the limits of the step |
-| `skipped_required` | A required step was reported as skipped |
+| `too_few` | Fewer options are selected than the step needs |
+| `too_precise` | The number has more digits after the point than the step allows |
+| `out_of_range` | The number is outside the limits of the step |
+| `skipped_required` | A required step, or one the estimate needs, was reported as skipped |
 
 Which address the app calls and which HTTP status carries each error are decided together with the backend.

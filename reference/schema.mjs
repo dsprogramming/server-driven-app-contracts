@@ -3,7 +3,7 @@
 
 const KEYWORDS = new Set([
   "$schema", "$defs", "$ref", "title", "description", "type", "const", "enum", "required", "properties",
-  "additionalProperties", "items", "minItems", "uniqueItems", "pattern", "minimum", "allOf", "if", "then",
+  "additionalProperties", "items", "minItems", "uniqueItems", "pattern", "minimum", "maximum", "allOf", "if", "then",
 ]);
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -41,6 +41,9 @@ export function problems(root, value, { tolerant = false, at = "#" } = {}) {
     }
     if ("minimum" in schema && typeof value === "number" && value < schema.minimum) {
       found.push(`${path} is less than ${schema.minimum}`);
+    }
+    if ("maximum" in schema && typeof value === "number" && value > schema.maximum) {
+      found.push(`${path} is more than ${schema.maximum}`);
     }
     if (Array.isArray(value)) {
       if (value.length < (schema.minItems ?? 0)) found.push(`${path} has too few items`);

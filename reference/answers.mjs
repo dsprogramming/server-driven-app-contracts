@@ -2,7 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import { shortest } from "./decimal.mjs";
-import { answerProblem, asks, pathOf, readFlow, weeklyStops } from "./flow.mjs";
+import { answerProblem, asks, estimateOf, factorsOf, pathOf, readFlow } from "./flow.mjs";
 import { problems } from "./schema.mjs";
 
 export const answersSchema = JSON.parse(
@@ -12,27 +12,27 @@ export const answersSchema = JSON.parse(
 /** The document an app sends for a finished plan. */
 export function writeAnswers({ flow, answers, submissionId, client }) {
   const asked = pathOf(flow, answers).filter(asks);
+  const estimate = estimateOf(flow, answers);
   return {
     version: 1,
     submissionId,
-    flow: { version: 2, revision: flow.revision },
+    flow: { version: 2, revision: flow.revision, language: flow.language },
     client,
-    answers: asked.map((step) => ({ step: step.id, type: step.type, value: written(step, answers) })),
+    answers: asked.map((step) => ({ step: step.id, type: step.type, value: written(step, answers[step.id]) })),
     skipped: flow.skipped,
-    shown: { weeklyStops: weeklyStops(flow, answers) },
+    shown: estimate === undefined ? {} : { estimate },
   };
 }
 
-function written(step, answers) {
-  const value = answers[step.id];
-  if (step.type === "weekly_hours") return { hours: shortest(value.hours) };
-  if (step.type !== "equipment_readiness") return value;
+function written(step, value) {
+  if (step.type === "input") return { decimal: shortest(value.decimal) };
+  if (step.type !== "multi_choice") return value;
   // The order of the flow, not the order of the taps, so that the same answers always give the same text.
-  const listed = step.params.items[answers[step.params.transportFrom].option];
-  return { items: listed.filter((item) => value.items.includes(item)) };
+  const offered = step.params.options.map((option) => option.id);
+  return { options: offered.filter((option) => value.options.includes(option)) };
 }
 
-/** Returns `{ accepted, weeklyStops, shownMatches }`, or `{ error }` with the step and the code when an answer is wrong. */
+/** Returns `{ accepted, estimate, shownMatches }`, or `{ error }` with the step and the code when an answer is wrong. */
 export function judgeAnswers(published, document) {
   if (problems(answersSchema, document).length > 0) return { error: "malformed" };
   const flow = readFlow(published);
@@ -43,7 +43,8 @@ export function judgeAnswers(published, document) {
   for (const id of skipped) {
     const step = published.steps.find((item) => item.id === id);
     if (!step) return rejected(id, "not_expected");
-    if (step.required) return rejected(id, "skipped_required");
+    const isNeeded = step.required || factorsOf(flow.steps.at(-1)).includes(id);
+    if (isNeeded) return rejected(id, "skipped_required");
   }
 
   const answers = Object.fromEntries(document.answers.map(({ step, value }) => [step, value]));
@@ -61,10 +62,14 @@ export function judgeAnswers(published, document) {
   const misplaced = document.answers.find(({ step }, index) => expected[index].id !== step);
   if (misplaced) return rejected(misplaced.step, "wrong_order");
   for (const step of expected) {
-    const code = answerProblem(step, answers[step.id], answers);
+    const code = answerProblem(step, answers[step.id]);
     if (code) return rejected(step.id, code);
   }
 
-  const stops = weeklyStops(flow, answers);
-  return { accepted: true, weeklyStops: stops, shownMatches: stops === document.shown.weeklyStops };
+  const estimate = estimateOf(flow, answers);
+  return {
+    accepted: true,
+    ...(estimate !== undefined && { estimate }),
+    shownMatches: estimate === document.shown.estimate,
+  };
 }

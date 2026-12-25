@@ -1,6 +1,7 @@
 # RouteReady specification
 
 RouteReady is a short setup flow for couriers, built as separate apps for iOS, Android, the web, and the desktop.
+The server decides what is asked and in which words; an app knows only a few kinds of steps and how to show them.
 This repository holds what they share: the JSON a server sends to describe the flow, the JSON an app sends back with the answers, and examples that prove an app understands both.
 
 > **Status: version 2 of the flow and version 1 of the answers are drafts.** No app reads them yet, and they become fixed with the first tag.
@@ -15,7 +16,7 @@ This repository holds what they share: the JSON a server sends to describe the f
 | Path | Contents |
 |---|---|
 | `schemas/` | JSON Schema of both documents: what may be sent |
-| `vocabulary.json` | Every step type, option, equipment item, and error code |
+| `vocabulary.json` | Every step type, input format, icon, picture, and error code |
 | `bundle/flow.json` | The flow built into every app, used when no other one can be read |
 | `examples/` | Documents with the expected result; every app and the server test themselves against them |
 | `reference/` | The rules as a small program without packages; it settles questions the words leave open |
@@ -37,7 +38,6 @@ The app copies `examples/` and `bundle/flow.json` into its repository, so its te
 |---|---|
 | `examples/flows` | Reads `document` and gets `read`: the steps and the skipped steps, or the error |
 | `examples/plans` | Walks the flow with `answers`, gets `path`, and writes exactly `document` |
-| `examples/changes` | Applies `change` to `before` and gets `after` |
 | `examples/submissions` | For the server only: judges `document` and gets `verdict` |
 
 `flow` in an example is the name of a file in `examples/flows`, and `why` says what the example proves.
@@ -47,4 +47,5 @@ The app copies `examples/` and `bundle/flow.json` into its repository, so its te
 
 - **The version of a document** changes only when an old reader could misread it.
 - **The tag of this repository** changes with every release: a new optional field, step type, or example is a minor release, and a new version of a document is a major one.
+- A new question needs no release here: it is content of a flow, made of the known types.
 - A new step type is finished when its parameters, its answer, and its examples are all here.
