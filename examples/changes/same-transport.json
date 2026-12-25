@@ -1,0 +1,17 @@
+{
+  "why": "Choosing the same transport again clears nothing.",
+  "flow": "full",
+  "before": {
+    "transport": { "option": "bicycle" },
+    "equipment": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] },
+    "area": { "option": "city_center" },
+    "availability": { "hours": "20" }
+  },
+  "change": { "step": "transport", "value": { "option": "bicycle" } },
+  "after": {
+    "transport": { "option": "bicycle" },
+    "equipment": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] },
+    "area": { "option": "city_center" },
+    "availability": { "hours": "20" }
+  }
+}

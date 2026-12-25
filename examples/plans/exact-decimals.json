@@ -1,0 +1,31 @@
+{
+  "why": "25 x 2.4 x 1.15 x 1.0 is exactly 69; binary fractions give 68.99999999999999 in some orders of multiplication, and would show 68.",
+  "flow": "full",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": {
+    "transport": { "option": "car" },
+    "equipment": { "items": ["insulated_delivery_bag", "phone_mount", "vehicle_documents"] },
+    "area": { "option": "mixed" },
+    "availability": { "hours": "25" }
+  },
+  "path": ["welcome", "transport", "equipment", "area", "availability", "plan"],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-full" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "transport_mode", "value": { "option": "car" } },
+      {
+        "step": "equipment",
+        "type": "equipment_readiness",
+        "value": { "items": ["insulated_delivery_bag", "phone_mount", "vehicle_documents"] }
+      },
+      { "step": "area", "type": "service_area", "value": { "option": "mixed" } },
+      { "step": "availability", "type": "weekly_hours", "value": { "hours": "25" } }
+    ],
+    "skipped": [],
+    "shown": { "weeklyStops": 69 }
+  }
+}

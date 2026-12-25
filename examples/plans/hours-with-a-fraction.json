@@ -1,0 +1,31 @@
+{
+  "why": "7.50 is written as 7.5: 7.5 x 2.4 x 1.05 x 0.9 is 17.01.",
+  "flow": "full",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": {
+    "transport": { "option": "scooter" },
+    "equipment": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet"] },
+    "area": { "option": "residential" },
+    "availability": { "hours": "7.50" }
+  },
+  "path": ["welcome", "transport", "equipment", "area", "availability", "plan"],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-full" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "transport_mode", "value": { "option": "scooter" } },
+      {
+        "step": "equipment",
+        "type": "equipment_readiness",
+        "value": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet"] }
+      },
+      { "step": "area", "type": "service_area", "value": { "option": "residential" } },
+      { "step": "availability", "type": "weekly_hours", "value": { "hours": "7.5" } }
+    ],
+    "skipped": [],
+    "shown": { "weeklyStops": 17 }
+  }
+}

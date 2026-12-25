@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RouteReady flow, version 2",
+  "description": "What a server may publish. An app reads it more tolerantly, as docs/FLOW.md says.",
+  "type": "object",
+  "required": ["version", "revision", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 2 },
+    "revision": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+    "steps": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
+    "positiveDecimal": {
+      "description": "Written as text, so no reader turns it into a binary fraction.",
+      "type": "string",
+      "pattern": "^(?!0(\\.0+)?$)(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "options": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "multipliers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/positiveDecimal" } },
+    "when": {
+      "type": "object",
+      "required": ["step", "is"],
+      "additionalProperties": false,
+      "properties": { "step": { "$ref": "#/$defs/id" }, "is": { "$ref": "#/$defs/id" } }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "type", "required"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "$ref": "#/$defs/id" },
+        "required": { "type": "boolean" },
+        "when": { "$ref": "#/$defs/when" },
+        "params": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "transport_mode" } } },
+          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/transport_mode" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "equipment_readiness" } } },
+          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/equipment_readiness" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "service_area" } } },
+          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/service_area" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "weekly_hours" } } },
+          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/weekly_hours" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "capacity_summary" } } },
+          "then": { "required": ["params"], "properties": { "params": { "$ref": "#/$defs/capacity_summary" } } }
+        }
+      ]
+    },
+    "transport_mode": {
+      "type": "object",
+      "required": ["options"],
+      "additionalProperties": false,
+      "properties": { "options": { "$ref": "#/$defs/options" } }
+    },
+    "service_area": {
+      "type": "object",
+      "required": ["options"],
+      "additionalProperties": false,
+      "properties": { "options": { "$ref": "#/$defs/options" } }
+    },
+    "equipment_readiness": {
+      "type": "object",
+      "required": ["transportFrom", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "transportFrom": { "$ref": "#/$defs/id" },
+        "items": { "type": "object", "additionalProperties": { "$ref": "#/$defs/options" } }
+      }
+    },
+    "weekly_hours": {
+      "type": "object",
+      "required": ["minimum", "maximum"],
+      "additionalProperties": false,
+      "properties": {
+        "minimum": { "$ref": "#/$defs/positiveDecimal" },
+        "maximum": { "$ref": "#/$defs/positiveDecimal" }
+      }
+    },
+    "capacity_summary": {
+      "type": "object",
+      "required": ["transportFrom", "hoursFrom", "baseStopsPerHour", "transportMultipliers"],
+      "additionalProperties": false,
+      "properties": {
+        "transportFrom": { "$ref": "#/$defs/id" },
+        "hoursFrom": { "$ref": "#/$defs/id" },
+        "areaFrom": { "$ref": "#/$defs/id" },
+        "baseStopsPerHour": { "$ref": "#/$defs/positiveDecimal" },
+        "transportMultipliers": { "$ref": "#/$defs/multipliers" },
+        "areaMultipliers": { "$ref": "#/$defs/multipliers" }
+      },
+      "allOf": [
+        { "if": { "required": ["areaFrom"] }, "then": { "required": ["areaMultipliers"] } },
+        { "if": { "required": ["areaMultipliers"] }, "then": { "required": ["areaFrom"] } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "why": "A step is either skipped or answered.",
+  "flow": "optional-second-vehicle",
+  "verdict": { "error": "rejected", "step": "second-transport", "code": "not_expected" },
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-optional-second-vehicle" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "transport_mode", "value": { "option": "bicycle" } },
+      {
+        "step": "equipment",
+        "type": "equipment_readiness",
+        "value": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] }
+      },
+      { "step": "area", "type": "service_area", "value": { "option": "city_center" } },
+      { "step": "second-transport", "type": "transport_mode", "value": { "option": "scooter" } },
+      { "step": "availability", "type": "weekly_hours", "value": { "hours": "20" } }
+    ],
+    "skipped": [
+      { "step": "second-transport", "reason": "unsupported" },
+      { "step": "second-equipment", "reason": "dependency_skipped" }
+    ],
+    "shown": { "weeklyStops": 48 }
+  }
+}

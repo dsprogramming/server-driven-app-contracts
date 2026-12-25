@@ -1,0 +1,56 @@
+{
+  "why": "A reference leads to a step of the type it needs.",
+  "publishable": false,
+  "read": { "error": "update_required", "step": "plan", "reason": "malformed" },
+  "document": {
+    "version": 2,
+    "revision": "example-reference-of-wrong-type",
+    "steps": [
+      { "id": "welcome", "type": "welcome", "required": true },
+      {
+        "id": "transport",
+        "type": "transport_mode",
+        "required": true,
+        "params": { "options": ["bicycle", "scooter", "car"] }
+      },
+      {
+        "id": "equipment",
+        "type": "equipment_readiness",
+        "required": true,
+        "params": {
+          "transportFrom": "transport",
+          "items": {
+            "bicycle": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"],
+            "scooter": ["insulated_delivery_bag", "phone_mount", "protective_helmet"],
+            "car": ["insulated_delivery_bag", "phone_mount", "vehicle_documents"]
+          }
+        }
+      },
+      {
+        "id": "area",
+        "type": "service_area",
+        "required": true,
+        "params": { "options": ["city_center", "residential", "mixed"] }
+      },
+      {
+        "id": "availability",
+        "type": "weekly_hours",
+        "required": true,
+        "params": { "minimum": "5", "maximum": "60" }
+      },
+      {
+        "id": "plan",
+        "type": "capacity_summary",
+        "required": true,
+        "params": {
+          "transportFrom": "transport",
+          "hoursFrom": "area",
+          "areaFrom": "area",
+          "baseStopsPerHour": "2.4",
+          "transportMultipliers": { "bicycle": "0.85", "scooter": "1.05", "car": "1.15" },
+          "areaMultipliers": { "city_center": "1.2", "residential": "0.9", "mixed": "1.0" }
+        }
+      }
+    ]
+  }
+}

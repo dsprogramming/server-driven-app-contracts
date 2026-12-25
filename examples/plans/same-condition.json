@@ -1,0 +1,48 @@
+{
+  "why": "Both conditional steps are open, and each vehicle has its own items: 20 x 2.4 x 0.85 x 0.9 is 36.72.",
+  "flow": "same-condition",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": {
+    "transport": { "option": "bicycle" },
+    "equipment": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] },
+    "area": { "option": "residential" },
+    "availability": { "hours": "20" },
+    "second-transport": { "option": "scooter" },
+    "second-equipment": { "items": ["phone_mount", "protective_helmet"] }
+  },
+  "path": [
+    "welcome",
+    "transport",
+    "equipment",
+    "area",
+    "second-transport",
+    "second-equipment",
+    "availability",
+    "plan"
+  ],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-same-condition" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "transport_mode", "value": { "option": "bicycle" } },
+      {
+        "step": "equipment",
+        "type": "equipment_readiness",
+        "value": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] }
+      },
+      { "step": "area", "type": "service_area", "value": { "option": "residential" } },
+      { "step": "second-transport", "type": "transport_mode", "value": { "option": "scooter" } },
+      {
+        "step": "second-equipment",
+        "type": "equipment_readiness",
+        "value": { "items": ["phone_mount", "protective_helmet"] }
+      },
+      { "step": "availability", "type": "weekly_hours", "value": { "hours": "20" } }
+    ],
+    "skipped": [],
+    "shown": { "weeklyStops": 36 }
+  }
+}

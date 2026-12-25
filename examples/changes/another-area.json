@@ -1,0 +1,17 @@
+{
+  "why": "Nothing leans on the area except the estimate.",
+  "flow": "full",
+  "before": {
+    "transport": { "option": "bicycle" },
+    "equipment": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] },
+    "area": { "option": "city_center" },
+    "availability": { "hours": "20" }
+  },
+  "change": { "step": "area", "value": { "option": "mixed" } },
+  "after": {
+    "transport": { "option": "bicycle" },
+    "equipment": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] },
+    "area": { "option": "mixed" },
+    "availability": { "hours": "20" }
+  }
+}

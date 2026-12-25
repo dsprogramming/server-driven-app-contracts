@@ -1,0 +1,24 @@
+{
+  "why": "One step has one answer.",
+  "flow": "full",
+  "verdict": { "error": "rejected", "step": "area", "code": "not_expected" },
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-full" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "transport_mode", "value": { "option": "bicycle" } },
+      {
+        "step": "equipment",
+        "type": "equipment_readiness",
+        "value": { "items": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] }
+      },
+      { "step": "area", "type": "service_area", "value": { "option": "city_center" } },
+      { "step": "availability", "type": "weekly_hours", "value": { "hours": "20" } },
+      { "step": "area", "type": "service_area", "value": { "option": "city_center" } }
+    ],
+    "skipped": [],
+    "shown": { "weeklyStops": 48 }
+  }
+}

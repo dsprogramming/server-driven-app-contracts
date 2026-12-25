@@ -1,0 +1,12 @@
+{
+  "stepTypes": ["welcome", "transport_mode", "equipment_readiness", "service_area", "weekly_hours", "capacity_summary"],
+  "options": {
+    "transport_mode": ["bicycle", "scooter", "car"],
+    "service_area": ["city_center", "residential", "mixed"]
+  },
+  "equipmentItems": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear", "vehicle_documents"],
+  "skipReasons": ["unsupported", "malformed", "dependency_skipped"],
+  "flowErrors": ["unsupported_version", "malformed", "duplicate_id", "invalid_structure", "update_required"],
+  "submissionErrors": ["malformed", "flow_out_of_date", "rejected"],
+  "rejectionCodes": ["missing", "not_expected", "wrong_type", "wrong_order", "not_an_option", "items_mismatch", "out_of_range", "skipped_required"]
+}
