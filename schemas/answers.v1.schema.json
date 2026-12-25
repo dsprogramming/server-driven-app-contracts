@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "RouteReady answers, version 1",
+  "title": "Answers, version 1",
   "description": "What an app sends from the last screen, as docs/ANSWERS.md says.",
   "type": "object",
   "required": ["version", "submissionId", "flow", "client", "answers", "skipped", "shown"],

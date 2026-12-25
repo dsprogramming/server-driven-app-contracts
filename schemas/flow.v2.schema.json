@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "RouteReady flow, version 2",
+  "title": "Flow, version 2",
   "description": "What a server may publish. An app reads it more tolerantly, as docs/FLOW.md says.",
   "type": "object",
   "required": ["version", "revision", "language", "steps"],

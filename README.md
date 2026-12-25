@@ -1,10 +1,15 @@
-# RouteReady specification
+# Server-driven app contracts
 
-RouteReady is a short setup flow for couriers, built as separate apps for iOS, Android, the web, and the desktop.
-The server decides what is asked and in which words; an app knows only a few kinds of steps and how to show them.
-This repository holds what they share: the JSON a server sends to describe the flow, the JSON an app sends back with the answers, and examples that prove an app understands both.
+The server decides what an app asks, in which order, and under which conditions; the app owns its screens and design.
+One contract serves iOS, Android, the web, and the desktop, and it fits any product that leads a person through steps: onboarding, a survey, or a form.
+This repository holds what the server and the apps share: the JSON that describes a flow, the JSON an app sends back with the answers, and examples that prove an app understands both.
 
-> **Status: version 2 of the flow and version 1 of the answers are drafts.** No app reads them yet, and they become fixed with the first tag.
+This is not server-driven UI: a flow never says where a button stands or which colour it has.
+It gives the questions, the texts, the order, the conditions, and what to calculate, and every app shows them in its own way.
+
+The example product is RouteReady, a short setup flow for couriers; `bundle/flow.json` and most examples are about it, and the contract is not.
+
+> **Status: version 2 of the flow and version 1 of the answers are drafts.** The iOS app already reads and writes them, the other apps follow, and both become fixed with the first tag.
 
 | Read | To learn |
 |---|---|
