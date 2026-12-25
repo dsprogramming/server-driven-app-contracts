@@ -14,8 +14,8 @@ JSON Schemas, a small reference program, and shared examples that every client a
 **[Check it](#-check-it)**
 
 [![Check](https://github.com/dsprogramming/server-driven-app-contracts/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/dsprogramming/server-driven-app-contracts/actions/workflows/check.yml)
-[![Flow](https://img.shields.io/badge/flow-v2%20draft-blue)](docs/FLOW.md)
-[![Answers](https://img.shields.io/badge/answers-v1%20draft-blue)](docs/ANSWERS.md)
+[![Flow](https://img.shields.io/badge/flow-v2-blue)](docs/FLOW.md)
+[![Answers](https://img.shields.io/badge/answers-v1-blue)](docs/ANSWERS.md)
 [![JSON Schema](https://img.shields.io/badge/JSON%20Schema-2020--12-1575F9?logo=json&logoColor=white)](contract)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](#-check-it)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-check-it)
@@ -83,8 +83,8 @@ JSON Schemas, a small reference program, and shared examples that every client a
 > It gives the questions, the texts, the order, the conditions, and what to calculate, and every app shows them in its own way.
 
 > [!IMPORTANT]
-> **Version 2 of the flow and version 1 of the answers are drafts.**
-> The iOS app already reads and writes them, the other apps follow, and both become fixed with the first tag.
+> **Version 2 of the flow and version 1 of the answers are fixed since tag `v1.0.0`.**
+> The iOS app already reads and writes them, and the other apps follow.
 
 The example product is RouteReady, a short setup flow for couriers.
 The built-in flow and most examples are about it; the contract is not.
