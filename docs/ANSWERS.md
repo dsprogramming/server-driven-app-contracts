@@ -2,7 +2,7 @@
 
 An app sends every answer once, after the person presses Send plan on the summary.
 Until then the answers stay in the app.
-[`schemas/answers.v1.schema.json`](../schemas/answers.v1.schema.json) is the exact shape of the document.
+[`contract/answers.v1.schema.json`](../contract/answers.v1.schema.json) is the exact shape of the document.
 
 ```json
 {

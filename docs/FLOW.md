@@ -4,7 +4,7 @@ A flow is the list of steps a person goes through, sent by a server or built int
 The server decides what is asked, in which words, in which order, and under which condition.
 The app knows only a few kinds of steps and how each of them looks, so a new question needs no new app.
 
-[`schemas/flow.v2.schema.json`](../schemas/flow.v2.schema.json) is the exact shape, and [`bundle/flow.json`](../bundle/flow.json) is a complete flow.
+[`contract/flow.v2.schema.json`](../contract/flow.v2.schema.json) is the exact shape, and [`contract/built-in-flow.json`](../contract/built-in-flow.json) is a complete flow.
 
 ```json
 {
@@ -149,7 +149,7 @@ It repeats the answers and the estimate, so it needs no other content.
 
 ## Pictures
 
-`picture` and `icon` are names from [`vocabulary.json`](../vocabulary.json), and the app has the artwork.
+`picture` and `icon` are names from [`contract/vocabulary.json`](../contract/vocabulary.json), and the app has the artwork.
 The name of a picture means a whole theme: the app chooses the version for a phone and for a wide window, decides where it goes, and leaves it out when there is no room.
 
 | Picture | Shows |

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Proves that the schemas, the reference program, and the examples agree; run it with: node check.mjs
+// Proves that the schemas, the reference program, and the examples agree; run it with: node reference/check.mjs
 
 import { readFileSync, readdirSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { answersSchema, judgeAnswers, writeAnswers } from "./reference/answers.mjs";
-import { asks, flowSchema, pathOf, publishingProblems, readFlow, vocabulary } from "./reference/flow.mjs";
-import { problems } from "./reference/schema.mjs";
+import { answersSchema, judgeAnswers, writeAnswers } from "./answers.mjs";
+import { asks, flowSchema, pathOf, publishingProblems, readFlow, vocabulary } from "./flow.mjs";
+import { problems } from "./schema.mjs";
 
-const load = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const load = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
 const names = (folder) =>
-  readdirSync(new URL(`examples/${folder}/`, import.meta.url)).filter((file) => file.endsWith(".json")).sort();
+  readdirSync(new URL(`../examples/${folder}/`, import.meta.url)).filter((file) => file.endsWith(".json")).sort();
 const examples = (folder) =>
   names(folder).map((file) => ({ at: `examples/${folder}/${file}`, ...load(`examples/${folder}/${file}`) }));
 
@@ -56,16 +56,22 @@ for (const { at, flow, document, verdict } of examples("submissions")) {
   if (verdict.code) met.rejectionCodes.add(verdict.code);
 }
 
-for (const [list, seen] of Object.entries(met)) same("vocabulary.json", `examples cover ${list}`, [...seen].sort(), [...vocabulary[list]].sort());
+for (const [list, seen] of Object.entries(met)) same("contract/vocabulary.json", `examples cover ${list}`, [...seen].sort(), [...vocabulary[list]].sort());
 
-const bundled = load("bundle/flow.json");
-same("bundle/flow.json", "can be published", publishingProblems(bundled), []);
-same("bundle/flow.json", "has the steps of the full example", bundled.steps, flowOf("full").steps);
+const bundled = load("contract/built-in-flow.json");
+same("contract/built-in-flow.json", "can be published", publishingProblems(bundled), []);
+same("contract/built-in-flow.json", "has the steps of the full example", bundled.steps, flowOf("full").steps);
 const described = Object.keys(flowSchema.$defs).filter((name) => vocabulary.stepTypes.includes(name));
-same("flow.v2.schema.json", "describes every step type", described, vocabulary.stepTypes);
+same("contract/flow.v2.schema.json", "describes every step type", described, vocabulary.stepTypes);
 const asked = vocabulary.stepTypes.filter((type) => asks({ type }));
-same("answers.v1.schema.json", "knows every step that asks", answersSchema.$defs.answer.properties.type.enum, asked);
-same("answers.v1.schema.json", "knows every skip reason", answersSchema.properties.skipped.items.properties.reason.enum, vocabulary.skipReasons);
+same("contract/answers.v1.schema.json", "knows every step that asks", answersSchema.$defs.answer.properties.type.enum, asked);
+same("contract/answers.v1.schema.json", "knows every skip reason", answersSchema.properties.skipped.items.properties.reason.enum, vocabulary.skipReasons);
+
+const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+for (const folder of ["flows", "plans", "submissions"]) {
+  const count = readme.match(new RegExp(`\\[\`examples/${folder}\`\\]\\(examples/${folder}\\) \\| (\\d+) \\|`))?.[1];
+  same("README.md", `counts the ${folder}`, Number(count), names(folder).length);
+}
 
 if (failures.length > 0) {
   console.error(failures.join("\n"));

@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import { compare, decimalsOf, wholeProduct } from "./decimal.mjs";
 import { problems } from "./schema.mjs";
 
-const load = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"));
+const load = (name) => JSON.parse(readFileSync(new URL(`../contract/${name}`, import.meta.url), "utf8"));
 
 export const vocabulary = load("vocabulary.json");
-export const flowSchema = load("schemas/flow.v2.schema.json");
+export const flowSchema = load("flow.v2.schema.json");
 
 const ASKS_NOTHING = new Set(["info", "summary"]);
 

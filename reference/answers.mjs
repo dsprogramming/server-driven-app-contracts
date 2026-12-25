@@ -6,7 +6,7 @@ import { answerProblem, asks, estimateOf, factorsOf, pathOf, readFlow } from "./
 import { problems } from "./schema.mjs";
 
 export const answersSchema = JSON.parse(
-  readFileSync(new URL("../schemas/answers.v1.schema.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../contract/answers.v1.schema.json", import.meta.url), "utf8"),
 );
 
 /** The document an app sends for a finished plan. */
