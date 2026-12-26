@@ -123,13 +123,13 @@ There is no server yet: until then an app uses its built-in flow and judges the 
 
 | Client | Built with | Flow |
 |---|---|---|
-| [iOS](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | SwiftUI, UIKit | Version 2, not released yet |
+| [iOS](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | SwiftUI, UIKit | Version 2, since `v0.1.0` |
 | [Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | Kotlin, Jetpack Compose | Version 1, moves to version 2 later |
 | [Web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | TypeScript, Playwright | Version 1, moves to version 2 later |
 | macOS and the backend | | Planned |
 
 Version 1 lived inside the apps; this repository starts with version 2.
-The mobile apps are also tested together by [one Appium suite in six languages](https://github.com/dsprogramming/appium-mobile-multiplatform-e2e).
+The mobile apps are also tested together by [one Appium suite in six languages](https://github.com/dsprogramming/appium-multiplatform-e2e).
 
 ## 🧪 Examples
 
