@@ -37,14 +37,18 @@ JSON Schemas, a small reference program, and shared examples that every client a
   "type": "single_choice",
   "required": true,
   "title": "Choose your transport",
-  "text": "Select the option you expect to use for most deliveries.",
+  "text":
+    "Select the option you expect to use for most deliveries.",
   "picture": "parcel",
   "params": {
     "label": "Transport",
     "options": [
-      { "id": "bicycle", "title": "Bicycle", "icon": "bicycle" },
-      { "id": "scooter", "title": "Scooter", "icon": "scooter" },
-      { "id": "car", "title": "Car", "icon": "car" }
+      { "id": "bicycle",
+        "title": "Bicycle", "icon": "bicycle" },
+      { "id": "scooter",
+        "title": "Scooter", "icon": "scooter" },
+      { "id": "car",
+        "title": "Car", "icon": "car" }
     ]
   }
 }
