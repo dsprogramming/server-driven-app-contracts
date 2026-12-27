@@ -176,6 +176,18 @@ An app copies `examples/` and `contract/built-in-flow.json` into its own reposit
 `flow` in an example is the name of a file in `examples/flows`, and `why` says what the example proves.
 `publishable` tells whether a server that knows this version of the vocabulary may send the flow.
 
+### Three levels of checks
+
+The examples are the middle one of three levels, and no level replaces another.
+
+| Level | What it proves | Where it runs |
+|---|---|---|
+| Schema | A document has the right shape | Here, for every example |
+| Examples | A client understands the document as the contract says: the steps, the path, the estimate, and the errors | Here with the reference program, and in the tests of every client that reads this flow |
+| Whole journey | A person gets through the screens of a real app | In each app's own UI tests, and in the [Appium suite](https://github.com/dsprogramming/appium-multiplatform-e2e) across platforms |
+
+A flow can fit the schema and still be read wrongly, and an app that reads it correctly can still have a button that does nothing.
+
 ## ✅ Check it
 
 It needs Node.js 22 or newer, and nothing to install.
@@ -205,8 +217,16 @@ Both run for every pull request and every push to `main`.
 
 ## 🔖 Versions
 
-- **The version of a document** changes only when an old reader could misread it.
-- **The tag of this repository** changes with every release: a new optional field, step type, or example is a minor release, and a new version of a document is a major one.
+Four versions are easy to confuse, and each one changes on its own:
+
+| Version | Now | When it changes |
+|---|---|---|
+| Format of a flow | 2 | An old app could misread a new flow |
+| Format of the answers | 1 | An old server could misread new answers |
+| Release of this contract | The tag in [the whole product](#-the-whole-product) | Anything in the contract or its examples is released |
+| Release of an app | Its own tag, in the same place | The app is released, with the same formats or with new ones |
+
+- **In the tag of this repository,** a new optional field, step type, or example is a minor release, and a new version of a document is a major one.
 - **Before `v1.0.0`,** a new version of a document is a minor release too; `v1.0.0` comes when every app and a server work with the contract.
 - A new question needs no release here: it is content of a flow, made of the known types.
 - A new step type is finished when its parameters, its answer, and its examples are all here.
