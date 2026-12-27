@@ -111,6 +111,7 @@ A solid arrow works today; a dotted one is still to come.
 
 Version 1 of the flow lived inside the apps; this repository starts with version 2, and Android and the web move to it later.
 The list is [`product/product.json`](product/product.json), and [`product/map.mjs`](product/map.mjs) writes it here and into the other repositories.
+Ordinary sentences are checked with [a prompt for a coding agent](product/outdated-text.md).
 
 ## ✨ At a glance
 
@@ -212,7 +213,7 @@ Both run for every pull request and every push to `main`.
 | └ [`built-in-flow.json`](contract/built-in-flow.json) | The flow built into every app, used when no other one can be read |
 | [`docs/`](docs) | The contract in words |
 | [`examples/`](examples) | Documents with the expected result |
-| [`product/`](product) | Every repository of the product, and the script that shows them in each README |
+| [`product/`](product) | Every repository of the product, the script that shows them in each README, and the prompt that finds outdated sentences |
 | [`reference/`](reference) | The rules as a small program without packages, which settles questions the words leave open, and the check |
 
 ## 🔖 Versions
