@@ -7,10 +7,10 @@
 The app owns its screens and design; the server owns the questions, the texts, and the logic between them.<br/>
 JSON Schemas, a small reference program, and shared examples that every client and the server test themselves against.
 
+**[The whole product](#-the-whole-product)** ·
 **[The flow](docs/FLOW.md)** ·
 **[The answers](docs/ANSWERS.md)** ·
 **[Examples](#-examples)** ·
-**[Who uses it](#-who-uses-it)** ·
 **[Check it](#-check-it)**
 
 [![Check](https://github.com/dsprogramming/server-driven-app-contracts/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/dsprogramming/server-driven-app-contracts/actions/workflows/check.yml)
@@ -19,7 +19,7 @@ JSON Schemas, a small reference program, and shared examples that every client a
 [![JSON Schema](https://img.shields.io/badge/JSON%20Schema-2020--12-1575F9?logo=json&logoColor=white)](contract)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-5FA04E?logo=nodedotjs&logoColor=white)](#-check-it)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-check-it)
-[![Platforms](https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20web%20%C2%B7%20desktop-7B5EA7)](#-who-uses-it)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20web%20%C2%B7%20desktop-7B5EA7)](#-the-whole-product)
 
 </div>
 
@@ -59,15 +59,58 @@ JSON Schemas, a small reference program, and shared examples that every client a
 
 ## 📑 Contents
 
+- [🌍 The whole product](#-the-whole-product)
 - [✨ At a glance](#-at-a-glance)
 - [🔄 How it works](#-how-it-works)
-- [📱 Who uses it](#-who-uses-it)
 - [🧪 Examples](#-examples)
 - [✅ Check it](#-check-it)
 - [📁 Repository structure](#-repository-structure)
 - [🔖 Versions](#-versions)
 - [📚 Documentation](#-documentation)
 - [📄 License](#-license)
+
+## 🌍 The whole product
+
+One product is built natively on every platform, and this contract is what the apps share.
+
+<!-- product-map:start, written by product/map.mjs of server-driven-app-contracts -->
+```mermaid
+flowchart LR
+    contract[Contract]
+    contract --> ios[iOS]
+    contract -.-> android[Android]
+    contract -.-> web[Web]
+    contract -.-> macos[macOS]
+    contract -.-> windows[Windows]
+    contract -.-> linux[Linux]
+    contract -.-> server[Server]
+    suite[Appium suite]
+    ios --> suite
+    android --> suite
+    web --> suite
+```
+
+A solid arrow works today; a dotted one is still to come.
+
+| Platform | Built with | Its own tests | Release | Flow | Tested by Appium | Status |
+|---|---|---|---|---|---|---|
+| [iOS](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Swift, SwiftUI and UIKit | Swift Testing, XCUITest | [`v0.1.0`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.1.0) | Version 2 | `v0.0.3` | ✅ Ready |
+| [Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | Kotlin, Jetpack Compose | JVM, Compose, Maestro | [`v0.0.3`](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro/releases/tag/v0.0.3) | Version 1 | `v0.0.3` | ✅ Ready |
+| [Web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | TypeScript | Vitest, Playwright | [`v0.1.0`](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright/releases/tag/v0.1.0) | Version 1 | `v0.1.0` | ✅ Ready |
+| [macOS](https://github.com/dsprogramming/macos-cpp-appkit-server-driven-onboarding) | C++23 core, AppKit in Objective-C++ | Core tests on macOS and Linux | — | Version 2 | — | 🚧 In progress |
+| Windows | The same C++ core | — | — | Version 2 | — | 📋 Planned |
+| Linux | The same C++ core | — | — | Version 2 | — | 📋 Planned |
+| Server | — | — | — | Version 2 | — | 📋 Planned |
+
+| Shared by all of them | What it gives |
+|---|---|
+| [Contract](https://github.com/dsprogramming/server-driven-app-contracts), this repository | What a server may ask and what an app may answer; the latest tag is `v0.1.0` |
+| [Appium suite](https://github.com/dsprogramming/appium-multiplatform-e2e) | Tests the iOS, Android and web apps with the same 16 scenarios, written in Java, Kotlin, Python, TypeScript, Ruby and C# |
+| [Mobile Team Handbook](https://github.com/dsprogramming/mobile-team-handbook) | The process, the documentation, and the scripts behind every repository |
+<!-- product-map:end -->
+
+Version 1 of the flow lived inside the apps; this repository starts with version 2, and Android and the web move to it later.
+The list is [`product/product.json`](product/product.json), and [`product/map.mjs`](product/map.mjs) writes it here and into the other repositories.
 
 ## ✨ At a glance
 
@@ -83,7 +126,8 @@ JSON Schemas, a small reference program, and shared examples that every client a
 > It gives the questions, the texts, the order, the conditions, and what to calculate, and every app shows them in its own way.
 
 > [!IMPORTANT]
-> **Version 2 of the flow and version 1 of the answers are fixed since tag `v1.0.0`.**
+> **The contract is an early release, `v0.1.0`.**
+> Version 2 of the flow and version 1 of the answers are ready to build on, but a breaking change may still come before `v1.0.0`, as a new version of the document.
 > The iOS app already reads and writes them, and the other apps follow.
 
 The example product is RouteReady, a short setup flow for couriers.
@@ -119,18 +163,6 @@ There is no server yet: until then an app uses its built-in flow and judges the 
 
 [docs/FLOW.md](docs/FLOW.md) has every field and rule.
 
-## 📱 Who uses it
-
-| Client | Built with | Flow |
-|---|---|---|
-| [iOS](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | SwiftUI, UIKit | Version 2, since `v0.1.0` |
-| [Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | Kotlin, Jetpack Compose | Version 1, moves to version 2 later |
-| [Web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | TypeScript, Playwright | Version 1, moves to version 2 later |
-| macOS and the backend | | Planned |
-
-Version 1 lived inside the apps; this repository starts with version 2.
-The mobile apps are also tested together by [one Appium suite in six languages](https://github.com/dsprogramming/appium-multiplatform-e2e).
-
 ## 🧪 Examples
 
 An app copies `examples/` and `contract/built-in-flow.json` into its own repository, so its tests run without a network, and it records the commit or tag it copied.
@@ -150,9 +182,12 @@ It needs Node.js 22 or newer, and nothing to install.
 
 ```bash
 node reference/check.mjs
+node product/map.mjs --check
 ```
 
-It proves that the schemas, the reference program, the examples, and the counts on this page agree, and it runs for every pull request and every push to `main`.
+The first command proves that the schemas, the reference program, the examples, and the counts on this page agree.
+The second one proves that the map of the product on this page matches its list.
+Both run for every pull request and every push to `main`.
 
 ## 📁 Repository structure
 
@@ -165,12 +200,14 @@ It proves that the schemas, the reference program, the examples, and the counts 
 | └ [`built-in-flow.json`](contract/built-in-flow.json) | The flow built into every app, used when no other one can be read |
 | [`docs/`](docs) | The contract in words |
 | [`examples/`](examples) | Documents with the expected result |
+| [`product/`](product) | Every repository of the product, and the script that shows them in each README |
 | [`reference/`](reference) | The rules as a small program without packages, which settles questions the words leave open, and the check |
 
 ## 🔖 Versions
 
 - **The version of a document** changes only when an old reader could misread it.
 - **The tag of this repository** changes with every release: a new optional field, step type, or example is a minor release, and a new version of a document is a major one.
+- **Before `v1.0.0`,** a new version of a document is a minor release too; `v1.0.0` comes when every app and a server work with the contract.
 - A new question needs no release here: it is content of a flow, made of the known types.
 - A new step type is finished when its parameters, its answer, and its examples are all here.
 
