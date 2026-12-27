@@ -1,0 +1,60 @@
+{
+  "product": "A weekly planner for couriers: a few short questions, then an estimate of weekly stops",
+  "owner": "dsprogramming",
+  "contract": { "repository": "server-driven-app-contracts", "version": "v0.1.0" },
+  "suite": {
+    "repository": "appium-multiplatform-e2e",
+    "name": "Appium suite",
+    "scenarios": 16,
+    "languages": ["Java", "Kotlin", "Python", "TypeScript", "Ruby", "C#"]
+  },
+  "handbook": { "repository": "mobile-team-handbook", "name": "Mobile Team Handbook" },
+  "platforms": [
+    {
+      "id": "ios",
+      "name": "iOS",
+      "status": "ready",
+      "repository": "swiftui-uikit-server-driven-onboarding-claude-code",
+      "stack": "Swift, SwiftUI and UIKit",
+      "tests": "Swift Testing, XCUITest",
+      "release": "v0.1.0",
+      "flow": 2,
+      "appium": "v0.0.3"
+    },
+    {
+      "id": "android",
+      "name": "Android",
+      "status": "ready",
+      "repository": "kotlin-compose-server-driven-onboarding-maestro",
+      "stack": "Kotlin, Jetpack Compose",
+      "tests": "JVM, Compose, Maestro",
+      "release": "v0.0.3",
+      "flow": 1,
+      "appium": "v0.0.3"
+    },
+    {
+      "id": "web",
+      "name": "Web",
+      "inText": "web",
+      "status": "ready",
+      "repository": "typescript-server-driven-onboarding-playwright",
+      "stack": "TypeScript",
+      "tests": "Vitest, Playwright",
+      "release": "v0.1.0",
+      "flow": 1,
+      "appium": "v0.1.0"
+    },
+    {
+      "id": "macos",
+      "name": "macOS",
+      "status": "in progress",
+      "repository": "macos-cpp-appkit-server-driven-onboarding",
+      "stack": "C++23 core, AppKit in Objective-C++",
+      "tests": "Core tests on macOS and Linux",
+      "flow": 2
+    },
+    { "id": "windows", "name": "Windows", "status": "planned", "stack": "The same C++ core", "flow": 2 },
+    { "id": "linux", "name": "Linux", "status": "planned", "stack": "The same C++ core", "flow": 2 },
+    { "id": "server", "name": "Server", "inText": "a server", "status": "planned", "flow": 2 }
+  ]
+}
