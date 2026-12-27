@@ -2,8 +2,9 @@
 
 # 🧩 Server-Driven App Contracts
 
-### One contract between a server and every app: the server decides what an app asks, in which order, and under which conditions
+### One contract for all platforms
 
+The server decides what an app asks, in which order, and under which conditions.<br/>
 The app owns its screens and design; the server owns the questions, the texts, and the logic between them.<br/>
 JSON Schemas, a small reference program, and shared examples that every client and the server test themselves against.
 
@@ -23,55 +24,11 @@ JSON Schemas, a small reference program, and shared examples that every client a
 
 </div>
 
-<table>
-<tr>
-<th>What the server sends</th>
-<th>What the app shows</th>
-</tr>
-<tr>
-<td>
-
-```json
-{
-  "id": "transport",
-  "type": "single_choice",
-  "required": true,
-  "title": "Choose your transport",
-  "text":
-    "Select the option you expect to use for most deliveries.",
-  "picture": "parcel",
-  "params": {
-    "label": "Transport",
-    "options": [
-      { "id": "bicycle",
-        "title": "Bicycle", "icon": "bicycle" },
-      { "id": "scooter",
-        "title": "Scooter", "icon": "scooter" },
-      { "id": "car",
-        "title": "Car", "icon": "car" }
-    ]
-  }
-}
-```
-
-</td>
-<td>
-<img src="docs/images/transport.png" width="240" alt="The transport step on an iPhone: the title, the text, and three options, with Car selected">
-</td>
-</tr>
-</table>
-
-## 📑 Contents
-
-- [🌍 The whole product](#-the-whole-product)
-- [✨ At a glance](#-at-a-glance)
-- [🔄 How it works](#-how-it-works)
-- [🧪 Examples](#-examples)
-- [✅ Check it](#-check-it)
-- [📁 Repository structure](#-repository-structure)
-- [🔖 Versions](#-versions)
-- [📚 Documentation](#-documentation)
-- [📄 License](#-license)
+| [iOS: SwiftUI and UIKit](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | [Android: Jetpack Compose](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | [Web: TypeScript](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) |
+|:---:|:---:|:---:|
+| <img src="docs/images/transport.png" width="240" alt="The transport step on an iPhone, with Car selected"> | <img src="docs/images/transport-android.png" width="240" alt="The transport step on an Android phone, with Bicycle selected"> | <img src="docs/images/transport-web.png" width="240" alt="The transport step in a browser, with Scooter selected"> |
+| **[macOS: AppKit and C++](https://github.com/dsprogramming/macos-cpp-appkit-server-driven-onboarding)** | **Linux** | **Windows** |
+| <img src="docs/images/window-macos.svg" width="240" alt="A drawing of a macOS window: in progress"> | <img src="docs/images/window-linux.svg" width="240" alt="A drawing of a Linux window: planned"> | <img src="docs/images/window-windows.svg" width="240" alt="A drawing of a Windows window: planned"> |
 
 ## 🌍 The whole product
 
@@ -116,6 +73,97 @@ A solid arrow works today; a dotted one is still to come.
 Version 1 of the flow lived inside the apps; this repository starts with version 2, and Android and the web move to it later.
 The list is [`product/product.json`](product/product.json), and [`product/map.mjs`](product/map.mjs) writes it here and into the other repositories.
 Ordinary sentences are checked with [a prompt for a coding agent](product/outdated-text.md).
+
+## 📲 From the contract to a screen
+
+The server sends a step, and every app draws it in its own way.
+Here are two steps of the built-in flow on an iPhone; the longer texts are cut short in the JSON.
+
+<table>
+<tr>
+<th colspan="2">What the app shows</th>
+</tr>
+<tr>
+<td align="center" width="419">
+<img src="docs/images/transport.png" width="260" alt="The transport step on an iPhone: the title, the text, and three options, with Car selected">
+</td>
+<td align="center" width="419">
+<img src="docs/images/availability.png" width="260" alt="The availability step on an iPhone: the title, the text, and a field for hours per week with 20 typed in">
+</td>
+</tr>
+<tr>
+<th colspan="2">What the server sends</th>
+</tr>
+<tr>
+<td valign="top">
+
+```json
+{
+  "id": "transport",
+  "type": "single_choice",
+  "required": true,
+  "title": "Choose your transport",
+  "text": "Select the option…",
+  "picture": "parcel",
+  "params": {
+    "label": "Transport",
+    "options": [
+      { "id": "bicycle",
+        "title": "Bicycle",
+        "icon": "bicycle" },
+      { "id": "scooter",
+        "title": "Scooter",
+        "icon": "scooter" },
+      { "id": "car",
+        "title": "Car",
+        "icon": "car" }
+    ]
+  }
+}
+```
+
+</td>
+<td valign="top">
+
+```json
+{
+  "id": "availability",
+  "type": "input",
+  "required": true,
+  "title":
+    "Set your weekly availability",
+  "text": "Use the time you expect…",
+  "picture": "clock",
+  "params": {
+    "label": "Availability",
+    "icon": "clock",
+    "format": "decimal",
+    "field": "Hours per week",
+    "placeholder": "For example, 20",
+    "unit": "hours / week",
+    "minimum": "5",
+    "maximum": "60",
+    "decimals": 2
+  }
+}
+```
+
+</td>
+</tr>
+</table>
+
+## 📑 Contents
+
+- [🌍 The whole product](#-the-whole-product)
+- [📲 From the contract to a screen](#-from-the-contract-to-a-screen)
+- [✨ At a glance](#-at-a-glance)
+- [🔄 How it works](#-how-it-works)
+- [🧪 Examples](#-examples)
+- [✅ Check it](#-check-it)
+- [📁 Repository structure](#-repository-structure)
+- [🔖 Versions](#-versions)
+- [📚 Documentation](#-documentation)
+- [📄 License](#-license)
 
 ## ✨ At a glance
 
