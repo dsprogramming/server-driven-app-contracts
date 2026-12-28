@@ -12,7 +12,8 @@ JSON Schemas, a small reference program, and shared examples that every client a
 **[The flow](docs/FLOW.md)** ·
 **[The answers](docs/ANSWERS.md)** ·
 **[Examples](#-examples)** ·
-**[Check it](#-check-it)**
+**[Check it](#-check-it)** ·
+**[Roadmap](docs/ROADMAP.md)**
 
 [![Check](https://github.com/dsprogramming/server-driven-app-contracts/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/dsprogramming/server-driven-app-contracts/actions/workflows/check.yml)
 [![Flow](https://img.shields.io/badge/flow-v2-blue)](docs/FLOW.md)
@@ -73,6 +74,8 @@ A solid arrow works today; a dotted one is still to come.
 Version 1 of the flow lived inside the apps; this repository starts with version 2, and Android and the web move to it later.
 The list is [`product/product.json`](product/product.json), and [`product/map.mjs`](product/map.mjs) writes it here and into the other repositories.
 Ordinary sentences are checked with [a prompt for a coding agent](product/outdated-text.md).
+
+The behaviors and the design are still described in the iOS repository; [the roadmap](docs/ROADMAP.md) says how they move here, so that one release carries the contract and the documentation of the whole product.
 
 ## 📲 From the contract to a screen
 
@@ -263,7 +266,7 @@ Both run for every pull request and every push to `main`.
 | ├ [`answers.v1.schema.json`](contract/answers.v1.schema.json) | JSON Schema of the answers: what an app may send |
 | ├ [`vocabulary.json`](contract/vocabulary.json) | Every step type, input format, icon, picture, and error code |
 | └ [`built-in-flow.json`](contract/built-in-flow.json) | The flow built into every app, used when no other one can be read |
-| [`docs/`](docs) | The contract in words |
+| [`docs/`](docs) | The contract in words, and the roadmap |
 | [`examples/`](examples) | Documents with the expected result |
 | [`product/`](product) | Every repository of the product, the script that shows them in each README, and the prompt that finds outdated sentences |
 | [`reference/`](reference) | The rules as a small program without packages, which settles questions the words leave open, and the check |
@@ -290,6 +293,7 @@ Four versions are easy to confuse, and each one changes on its own:
 |---|---|
 | [docs/FLOW.md](docs/FLOW.md) | What does a flow contain, how does an app read it, and what does it do with a step it does not know? |
 | [docs/ANSWERS.md](docs/ANSWERS.md) | What does an app send, when, and how does a server judge it? |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What comes next for the shared documentation, the platforms, and `v1.0.0`? |
 | [Mobile Team Handbook](https://github.com/dsprogramming/mobile-team-handbook) | Why is one specification shared by every client, and how is it kept? |
 
 ## 📄 License
